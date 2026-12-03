@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comedor Santa Ana · Sistema de gestión</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: barra superior con navegación por pestañas; contenido en una columna de 1100px; tablas con scroll propio. */
+:root{
+  --bg:#f1f5f3; --surface:#ffffff; --ink:#12302d; --muted:#5a6f6b; --line:#d6e0dc;
+  --brand:#0f5a50; --brand-ink:#ffffff; --accent:#e0a100;
+  --ok:#1b6f45; --ok-bg:#dff3e7; --warn:#8a5200; --warn-bg:#fdecc8; --bad:#a3261f; --bad-bg:#fadbd8;
+  --f-display:'Bricolage Grotesque',system-ui,sans-serif; --f-body:'Inter',system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d1715; --surface:#14221f; --ink:#e5eeeb; --muted:#8ea6a0; --line:#263b36;
+  --brand:#4cc9ad; --brand-ink:#04201a; --accent:#f0b429;
+  --ok:#6fdca0; --ok-bg:#183a2a; --warn:#f3c26b; --warn-bg:#3d2d0c; --bad:#f19a94; --bad-bg:#40201d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d1715; --surface:#14221f; --ink:#e5eeeb; --muted:#8ea6a0; --line:#263b36;
+  --brand:#4cc9ad; --brand-ink:#04201a; --accent:#f0b429;
+  --ok:#6fdca0; --ok-bg:#183a2a; --warn:#f3c26b; --warn-bg:#3d2d0c; --bad:#f19a94; --bad-bg:#40201d; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-body);padding-block:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);line-height:1.15;margin:0;text-wrap:balance}
+h2{font-size:1.5rem} h3{font-size:1.1rem}
+.wrap{max-width:1100px;margin:0 auto;padding-block:20px 48px}
+button,input,select{font:inherit;color:inherit}
+input,select{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-width:0;max-width:100%}
+label{display:grid;gap:4px;font-size:.8rem;font-weight:600;color:var(--muted)}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.btn{background:var(--brand);color:var(--brand-ink);border:0;border-radius:6px;padding:8px 14px;font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:5px 10px;font-size:.85rem}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding-block:14px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-weight:700;font-size:1.15rem}
+.brand i{width:30px;height:30px;border-radius:50%;background:var(--brand);display:grid;place-items:center;color:var(--brand-ink);font-style:normal;font-size:.9rem}
+.who{display:flex;gap:10px;align-items:center;font-size:.85rem;color:var(--muted)}
+nav{display:flex;gap:4px;overflow-x:auto;padding-block:10px;border-bottom:1px solid var(--line)}
+nav button{background:none;border:0;border-radius:6px;padding:7px 12px;cursor:pointer;color:var(--muted);font-weight:500;white-space:nowrap}
+nav button[aria-current="page"]{background:var(--brand);color:var(--brand-ink)}
+main{display:grid;gap:20px;padding-top:22px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:grid;gap:14px;min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px}
+.kpi b{display:block;font-family:var(--f-display);font-size:1.9rem;font-variant-numeric:tabular-nums}
+.kpi span{font-size:.8rem;color:var(--muted)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);white-space:nowrap}
+td.n,th.n{text-align:right}
+.pill{display:inline-block;border-radius:99px;padding:2px 10px;font-size:.78rem;font-weight:600;white-space:nowrap}
+.pill.ok{background:var(--ok-bg);color:var(--ok)} .pill.warn{background:var(--warn-bg);color:var(--warn)} .pill.bad{background:var(--bad-bg);color:var(--bad)} .pill.off{background:var(--line);color:var(--muted)}
+.muted{color:var(--muted);font-size:.85rem}
+.note{border-left:3px solid var(--accent);padding:6px 12px;color:var(--muted);font-size:.88rem}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:.9rem;z-index:20}
+.login{max-width:420px;margin:8vh auto 0;display:grid;gap:16px}
+.demo{font-size:.82rem;color:var(--muted);display:grid;gap:2px}
+.formula{font-family:ui-monospace,Menlo,monospace;font-size:.85rem;background:var(--bg);border-radius:6px;padding:8px 10px;overflow-x:auto}
+svg text{fill:var(--muted);font:11px var(--f-body)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.result{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+@media (prefers-reduced-motion:no-preference){.btn{transition:filter .15s}.btn:hover{filter:brightness(1.1)}}
+
+.chk{display:flex;flex-direction:row;align-items:center;gap:8px;font-weight:500;color:var(--ink);font-size:.9rem}
+.chk input{width:auto}
+tr.vencido td{background:var(--bad-bg)}
+summary{cursor:pointer}
+.grid-form{display:grid;gap:14px}
+button:disabled{cursor:not-allowed}
+</style>
+</head>
+<body>
+<div id="app" class="wrap"></div>
+<div id="toast" class="toast" hidden></div>
+<script>
+/* =====================================================================
+   Comedor Infantil Santa Ana · Cala Cala — Sistema web (Grupo Prisma)
+   Todas las pantallas leen y guardan en MySQL a través de la API (/api).
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const hoy = () => iso(new Date());
+const hace = dias => { const d = new Date(); d.setDate(d.getDate() - dias); return iso(d); };
+const fmt = s => s ? String(s).slice(0, 10).split('-').reverse().join('/') : '—';
+const money = n => Number(n).toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const qty = n => Number(n).toLocaleString('es-BO', { maximumFractionDigits: 2 });
+const edad = s => { const [y, m, d] = s.split('-').map(Number), t = new Date();
+  let e = t.getFullYear() - y; if (t.getMonth() + 1 < m || (t.getMonth() + 1 === m && t.getDate() < d)) e--; return e; };
+
+const CUOTA = 2;
+const ADM = 'administrador', ASI = 'encargado_asistencia', INV = 'encargado_inventario';
+const ROLES = { [ADM]: 'Administrador', [ASI]: 'Encargado de asistencia', [INV]: 'Encargado de inventario' };
+const TABS = [
+  ['panel',      'Panel',       [ADM, ASI, INV]],
+  ['ninos',      'Niños',       [ADM, ASI]],
+  ['asistencia', 'Asistencia',  [ADM, ASI]],
+  ['pagos',      'Pagos',       [ADM, ASI]],
+  ['donaciones', 'Donaciones',  [ADM, INV]],
+  ['inventario', 'Inventario',  [ADM, INV]],
+  ['reportes',   'Reportes',    [ADM]],
+  ['usuarios',   'Usuarios',    [ADM]]
+];
+const CURSOS = ['1ro Primaria','2do Primaria','3ro Primaria','4to Primaria','5to Primaria','6to Primaria','1ro Secundaria','2do Secundaria','3ro Secundaria','4to Secundaria','5to Secundaria','6to Secundaria'];
+const EST = { 'Optimo':['ok','Óptimo'], 'Proximo a vencer':['warn','Próximo a vencer'], 'Vence hoy':['bad','Vence hoy'], 'Vencido':['bad','Vencido'], 'Sin vencimiento':['off','Sin vencimiento'] };
+const pillEstado = l => Number(l.cantidad_disponible) <= 0 ? '<span class="pill off">Agotado</span>'
+  : `<span class="pill ${EST[l.estado][0]}">${EST[l.estado][1]}</span>`;
+
+/* ---------- estado ---------- */
+let user = JSON.parse(sessionStorage.getItem('user') || 'null');
+let tab = 'panel', seq = 0;
+let fechaAsis = hoy();
+let ninos = [], pend = [], cat = null, borrador = [], existencias = [];
+let rango = { d: hace(30), h: hoy() };
+
+/* ---------- API ---------- */
+async function api(ruta, o = {}) {
+  const r = await fetch('/api' + ruta, {
+    method: o.method || 'GET',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (sessionStorage.getItem('token') || '') },
+    body: o.body ? JSON.stringify(o.body) : undefined
+  });
+  let datos = {}; try { datos = await r.json(); } catch {}
+  if (r.status === 401 && ruta !== '/login') { cerrarSesion(); throw new Error('Tu sesión expiró. Ingresa de nuevo.'); }
+  if (!r.ok) throw new Error(datos.error || 'Error del servidor');
+  return datos;
+}
+function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => t.hidden = true, 3000); }
+function cerrarSesion() { sessionStorage.clear(); user = null; tab = 'panel'; render(); }
+const guardar = fn => async (...a) => { try { await fn(...a); } catch (err) { toast(err.message); } };
+
+/* ---------- estructura ---------- */
+const loginHTML = `<form class="panel login" data-form="login">
+  <div class="brand"><i>SA</i> Comedor Infantil Santa Ana</div>
+  <h2>Iniciar sesión</h2>
+  <label>Usuario<input id="lg-user" autocomplete="username" required autofocus></label>
+  <label>Contraseña<input id="lg-pass" type="password" autocomplete="current-password" required></label>
+  <button class="btn" type="submit">Ingresar</button>
+  <p class="note">Acceso restringido: solo personal autorizado. Los nombres de los niños no se publican ni aparecen en los reportes.</p>
+</form>`;
+
+function render() {
+  if (!user) { $('#app').innerHTML = loginHTML; return; }
+  const allowed = TABS.filter(t => t[2].includes(user.rol));
+  if (!allowed.some(t => t[0] === tab)) tab = 'panel';
+  $('#app').innerHTML = `
+    <header class="top"><div class="brand"><i>SA</i> Comedor Infantil Santa Ana · Cala Cala</div>
+      <div class="who"><span>${esc(user.nombre)} (${ROLES[user.rol]})</span><button class="btn ghost sm" data-act="logout">Salir</button></div></header>
+    <nav>${allowed.map(t => `<button data-act="tab" data-v="${t[0]}" ${t[0] === tab ? 'aria-current="page"' : ''}>${t[1]}</button>`).join('')}</nav>
+    <main id="view"><p class="muted">Cargando…</p></main>`;
+  const my = ++seq;
+  vistas[tab](() => my === seq).catch(err => {
+    if (my === seq) $('#view').innerHTML = `<section class="panel"><h3>No se pudo cargar la pantalla</h3><p class="muted">${esc(err.message)}</p></section>`;
+  });
+}
+const view = h => { $('#view').innerHTML = h; };
+
+/* =====================================================================
+   VISTAS
+   ===================================================================== */
+const vistas = {
+
+/* ---------- PANEL ---------- */
+async panel(live) {
+  const d = await api('/panel'); if (!live()) return;
+  const verAsis = user.rol !== INV, verInv = user.rol !== ASI;
+  view(`<h2>Panel</h2>
+    <div class="kpis">
+      ${verAsis ? `<div class="kpi"><b>${d.ninos}</b><span>Niños registrados</span></div>
+        <div class="kpi"><b>${d.presentes_hoy}</b><span>Presentes hoy</span></div>
+        <div class="kpi"><b>Bs ${money(d.por_cobrar)}</b><span>Por cobrar</span></div>
+        <div class="kpi"><b>Bs ${money(d.total_cobrado)}</b><span>Total cobrado</span></div>` : ''}
+      ${verInv ? `<div class="kpi"><b>${d.lotes_stock}</b><span>Lotes con existencias</span></div>
+        <div class="kpi"><b>${d.alertas.length}</b><span>Lotes en alerta</span></div>` : ''}
+    </div>
+    ${verInv ? `<section class="panel"><h3>Alertas de vencimiento</h3>
+      <div class="tw"><table><thead><tr><th>Producto</th><th class="n">Disponible</th><th>Vence</th><th>Estado</th></tr></thead><tbody>
+      ${d.alertas.map(l => `<tr class="${l.estado === 'Vencido' ? 'vencido' : ''}"><td>${esc(l.producto)}</td><td class="n">${qty(l.cantidad_disponible)} ${esc(l.unidad)}</td><td>${fmt(l.fecha_vencimiento)}</td><td>${pillEstado(l)}</td></tr>`).join('')
+        || '<tr><td colspan="4" class="muted">Sin alertas: todo el inventario está en buen estado.</td></tr>'}
+      </tbody></table></div></section>` : ''}`);
+},
+
+/* ---------- NIÑOS ---------- */
+async ninos(live) {
+  view(`<h2>Niños</h2>
+    <section class="panel"><h3>Registrar niño</h3>
+      <form class="row" data-form="nino">
+        <label>Nombres<input id="n-nombres" required></label>
+        <label>Apellido paterno<input id="n-ap" required></label>
+        <label>Apellido materno<input id="n-am"></label>
+        <label>Fecha de nacimiento<input id="n-nac" type="date" max="${hoy()}" required></label>
+        <label>Curso<select id="n-curso" required>${CURSOS.map(c => `<option>${c}</option>`).join('')}</select></label>
+        <button class="btn" type="submit">Guardar</button></form>
+      <p class="note">Solo se piden los datos mínimos. Un niño no puede registrarse dos veces (RN1).</p></section>
+    <section class="panel"><div class="row"><h3>Listado</h3><label style="margin-left:auto">Buscar<input id="n-buscar" placeholder="Nombre"></label></div>
+      <div class="tw" id="n-lista"><p class="muted">Cargando…</p></div></section>`);
+  await cargarNinos(live);
+},
+
+/* ---------- ASISTENCIA ---------- */
+async asistencia(live) {
+  view(`<h2>Asistencia y cobro diario</h2>
+    <section class="panel"><div class="row"><label>Fecha<input id="a-fecha" type="date" value="${fechaAsis}" max="${hoy()}"></label><div class="muted" id="a-resumen"></div></div>
+      <div class="tw" id="a-lista"><p class="muted">Cargando…</p></div></section>`);
+  await cargarAsistencia(live);
+},
+
+/* ---------- PAGOS ---------- */
+async pagos(live) {
+  const [p, h] = await Promise.all([api('/pendientes'), api('/pagos')]); if (!live()) return;
+  pend = p;
+  const porCobrar = p.length * CUOTA, cobrado = h.reduce((s, x) => s + Number(x.monto), 0);
+  const grupos = [...new Map(p.map(x => [x.id_nino, x.nino])).entries()];
+  view(`<h2>Pagos</h2>
+    <div class="kpis"><div class="kpi"><b>Bs ${money(porCobrar)}</b><span>Por cobrar (${p.length} asistencias)</span></div>
+      <div class="kpi"><b>Bs ${money(cobrado)}</b><span>Cobrado (últimos 100 pagos)</span></div></div>
+    <section class="panel"><h3>Registrar pago</h3>
+      ${grupos.length ? `<form data-form="pago" class="grid-form">
+        <div class="row">
+          <label>Niño<select id="p-nino">${grupos.map(([id, n]) => `<option value="${id}">${esc(n)} (${p.filter(x => x.id_nino === id).length})</option>`).join('')}</select></label>
+          <label>Modalidad<select id="p-mod"><option value="diario">Diario</option><option value="semanal">Semanal</option><option value="mensual">Mensual</option></select></label>
+        </div>
+        <div id="p-fechas" class="row"></div>
+        <div class="row"><b id="p-total"></b><button class="btn" type="submit">Registrar pago</button></div>
+      </form>` : '<p class="muted">No hay asistencias pendientes de cobro.</p>'}
+      <p class="note">Cuota: Bs ${CUOTA} por comida. Un pago semanal o mensual cubre varias asistencias (RN4). Un niño puede asistir con el pago pendiente (RN5).</p></section>
+    <section class="panel"><h3>Historial de pagos</h3><div class="tw"><table>
+      <thead><tr><th>Fecha</th><th>Niño</th><th>Modalidad</th><th class="n">Monto</th><th class="n">Asist. cubiertas</th><th>Cobró</th></tr></thead><tbody>
+      ${h.map(x => `<tr><td>${fmt(x.fecha_pago)}</td><td>${esc(x.nino)}</td><td><span class="pill off">${x.modalidad}</span></td><td class="n">Bs ${money(x.monto)}</td><td class="n">${x.asistencias}</td><td>${esc(x.cobrado_por)}</td></tr>`).join('')
+        || '<tr><td colspan="6" class="muted">Aún no hay pagos.</td></tr>'}</tbody></table></div></section>`);
+  if (grupos.length) pintarFechas();
+},
+
+/* ---------- DONACIONES ---------- */
+async donaciones(live) {
+  const [c, h] = await Promise.all([api('/catalogos'), api('/donaciones')]); if (!live()) return;
+  cat = c;
+  view(`<h2>Donaciones</h2>
+    <section class="panel"><h3>Nueva donación</h3>
+      <div class="row">
+        <label>Donante<select id="d-donante">${cat.donantes.map(d => `<option value="${d.id_donante}">${esc(d.nombre)}</option>`).join('')}</select></label>
+        <label>Fecha de ingreso<input id="d-fecha" type="date" value="${hoy()}" max="${hoy()}"></label>
+        <label>Observación<input id="d-obs" placeholder="Opcional"></label>
+      </div>
+      <form class="row" data-form="linea">
+        <label>Producto<select id="d-prod">${cat.productos.map(p => `<option value="${p.id_producto}">${esc(p.nombre)} (${esc(p.unidad)})</option>`).join('')}</select></label>
+        <label>Cantidad<input id="d-cant" type="number" min="0.01" step="0.01" style="width:110px" required></label>
+        <label>Vencimiento <span id="d-hint" class="muted"></span><input id="d-venc" type="date"></label>
+        <button class="btn ghost" type="submit">Agregar producto</button>
+      </form>
+      <div class="tw" id="d-borrador"></div>
+      <div class="row"><button class="btn" data-act="guardar-don" id="d-guardar">Guardar donación</button></div>
+      <p class="note">Los productos perecederos requieren fecha de vencimiento (RN6). Cada línea queda como un lote en el inventario.</p></section>
+    <div class="grid2">
+      <section class="panel"><details><summary><b>+ Nuevo donante</b></summary>
+        <form class="row" data-form="donante" style="margin-top:12px">
+          <label>Nombre<input id="dn-nombre" required></label>
+          <label>Tipo<select id="dn-tipo"><option value="empresa">Empresa</option><option value="comercio">Comercio</option><option value="parroquia">Parroquia</option><option value="asociacion">Asociación</option><option value="persona">Persona</option></select></label>
+          <label>Teléfono<input id="dn-tel" inputmode="tel"></label>
+          <button class="btn sm" type="submit">Guardar donante</button></form></details></section>
+      <section class="panel"><details><summary><b>+ Nuevo producto</b></summary>
+        <form class="row" data-form="producto" style="margin-top:12px">
+          <label>Nombre<input id="pr-nombre" required></label>
+          <label>Categoría<select id="pr-cat">${cat.categorias.map(x => `<option value="${x.id_categoria}">${esc(x.nombre)}</option>`).join('')}</select></label>
+          <label>Unidad<select id="pr-uni">${cat.unidades.map(x => `<option value="${x.id_unidad}">${esc(x.nombre)} (${esc(x.abreviatura)})</option>`).join('')}</select></label>
+          <label class="chk"><input id="pr-per" type="checkbox"> Perecedero</label>
+          <button class="btn sm" type="submit">Guardar producto</button></form></details></section>
+    </div>
+    <section class="panel"><h3>Últimas donaciones</h3><div class="tw"><table>
+      <thead><tr><th>Fecha</th><th>Donante</th><th>Producto</th><th class="n">Cantidad</th><th>Vence</th><th>Recibió</th></tr></thead><tbody>
+      ${h.map(x => `<tr><td>${fmt(x.fecha_ingreso)}</td><td>${esc(x.donante)}</td><td>${esc(x.producto)}</td><td class="n">${qty(x.cantidad)} ${esc(x.unidad)}</td><td>${fmt(x.fecha_vencimiento)}</td><td>${esc(x.recibido_por)}</td></tr>`).join('')
+        || '<tr><td colspan="6" class="muted">Aún no hay donaciones.</td></tr>'}</tbody></table></div></section>`);
+  pintarBorrador(); ajustarVencimiento();
+},
+
+/* ---------- INVENTARIO ---------- */
+async inventario(live) {
+  const [ex, sal] = await Promise.all([api('/existencias'), api('/salidas')]); if (!live()) return;
+  existencias = ex;
+  const conStock = ex.filter(l => Number(l.cantidad_disponible) > 0);
+  const prox = conStock.filter(l => l.estado === 'Proximo a vencer' || l.estado === 'Vence hoy').length;
+  const venc = conStock.filter(l => l.estado === 'Vencido').length;
+  view(`<h2>Inventario</h2>
+    <div class="kpis"><div class="kpi"><b>${conStock.length}</b><span>Lotes con existencias</span></div>
+      <div class="kpi"><b>${prox}</b><span>Próximos a vencer</span></div>
+      <div class="kpi"><b>${venc}</b><span>Vencidos con stock</span></div></div>
+    <section class="panel"><h3>Registrar salida del depósito</h3>
+      ${conStock.length ? `<form class="row" data-form="salida">
+        <label>Lote<select id="s-lote">${conStock.map(l => `<option value="${l.lote}">#${l.lote} · ${esc(l.producto)} (${qty(l.cantidad_disponible)} ${esc(l.unidad)})</option>`).join('')}</select></label>
+        <label>Cantidad<input id="s-cant" type="number" min="0.01" step="0.01" style="width:110px" required></label>
+        <label>Motivo<select id="s-mot"><option value="consumo">Consumo</option><option value="vencido">Vencido</option><option value="merma">Merma</option></select></label>
+        <label>Fecha<input id="s-fecha" type="date" value="${hoy()}" max="${hoy()}"></label>
+        <button class="btn" type="submit">Registrar salida</button></form>` : '<p class="muted">No hay lotes con existencias.</p>'}
+      <p class="note">Cantidad disponible = cantidad recibida − salidas. Los productos vencidos se resaltan en rojo (RN7).</p></section>
+    <section class="panel"><h3>Existencias por lote</h3><div class="tw"><table>
+      <thead><tr><th>Lote</th><th>Producto</th><th>Categoría</th><th class="n">Recibido</th><th class="n">Salidas</th><th class="n">Disponible</th><th>Vence</th><th>Estado</th><th></th></tr></thead><tbody>
+      ${ex.map(l => `<tr class="${l.estado === 'Vencido' && Number(l.cantidad_disponible) > 0 ? 'vencido' : ''}"><td>#${l.lote}</td><td>${esc(l.producto)}</td><td>${esc(l.categoria)}</td>
+        <td class="n">${qty(l.cantidad_recibida)}</td><td class="n">${qty(l.cantidad_salida)}</td><td class="n"><b>${qty(l.cantidad_disponible)}</b> ${esc(l.unidad)}</td>
+        <td>${fmt(l.fecha_vencimiento)}</td><td>${pillEstado(l)}</td>
+        <td>${Number(l.cantidad_disponible) > 0 ? `<button class="btn ghost sm" data-act="usar-lote" data-v="${l.lote}">Dar salida</button>` : ''}</td></tr>`).join('')
+        || '<tr><td colspan="9" class="muted">Sin lotes registrados.</td></tr>'}</tbody></table></div></section>
+    <section class="panel"><h3>Últimas salidas</h3><div class="tw"><table>
+      <thead><tr><th>Fecha</th><th>Producto</th><th class="n">Cantidad</th><th>Motivo</th><th>Registró</th></tr></thead><tbody>
+      ${sal.map(s => `<tr><td>${fmt(s.fecha_salida)}</td><td>${esc(s.producto)}</td><td class="n">${qty(s.cantidad)} ${esc(s.unidad)}</td><td><span class="pill ${s.motivo === 'consumo' ? 'ok' : 'bad'}">${s.motivo}</span></td><td>${esc(s.registrado_por)}</td></tr>`).join('')
+        || '<tr><td colspan="5" class="muted">Aún no hay salidas.</td></tr>'}</tbody></table></div></section>`);
+},
+
+/* ---------- REPORTES ---------- */
+async reportes(live) {
+  const d = await api(`/reportes?desde=${rango.d}&hasta=${rango.h}`); if (!live()) return;
+  const total = d.dias.reduce((s, x) => s + x.presentes, 0);
+  view(`<h2>Reportes</h2>
+    <section class="panel"><div class="row"><label>Desde<input id="r-d" type="date" value="${d.desde}"></label>
+      <label>Hasta<input id="r-h" type="date" value="${d.hasta}"></label></div>
+      <p class="note">Reportes generales: no incluyen nombres ni datos personales de los niños.</p></section>
+    <div class="kpis">
+      <div class="kpi"><b>${d.inscritos}</b><span>Niños inscritos</span></div>
+      <div class="kpi"><b>${total}</b><span>Asistencias en el período</span></div>
+      <div class="kpi"><b>${d.dias.length ? qty(total / d.dias.length) : 0}</b><span>Promedio por día</span></div>
+      <div class="kpi"><b>${d.pagos}</b><span>Pagos registrados</span></div>
+      <div class="kpi"><b>Bs ${money(d.total_pagos)}</b><span>Monto cobrado</span></div>
+      <div class="kpi"><b>${d.donaciones}</b><span>Donaciones recibidas</span></div>
+      <div class="kpi"><b>${d.salidas_vencido}</b><span>Salidas por vencimiento</span></div></div>
+    <section class="panel"><h3>Asistencia por día</h3><div class="tw"><table>
+      <thead><tr><th>Fecha</th><th class="n">Presentes</th><th class="n">% de inscritos</th></tr></thead><tbody>
+      ${d.dias.map(x => `<tr><td>${fmt(x.fecha)}</td><td class="n">${x.presentes}</td><td class="n">${d.inscritos ? qty(x.presentes / d.inscritos * 100) : 0} %</td></tr>`).join('')
+        || '<tr><td colspan="3" class="muted">Sin asistencias en el período.</td></tr>'}</tbody></table></div></section>`);
+},
+
+/* ---------- USUARIOS ---------- */
+async usuarios(live) {
+  const L = await api('/usuarios'); if (!live()) return;
+  view(`<h2>Usuarios</h2>
+    <section class="panel"><h3>Nuevo usuario</h3>
+      <form class="row" data-form="usuario">
+        <label>Nombres<input id="u-nombres" required></label>
+        <label>Apellidos<input id="u-apellidos" required></label>
+        <label>Usuario<input id="u-user" autocomplete="off" required></label>
+        <label>Contraseña<input id="u-pass" type="password" minlength="6" autocomplete="new-password" required></label>
+        <label>Rol<select id="u-rol"><option value="${ADM}">Administrador</option><option value="${ASI}">Encargado de asistencia</option><option value="${INV}">Encargado de inventario</option></select></label>
+        <button class="btn" type="submit">Crear</button></form>
+      <p class="note">Usuarios individuales con permisos según su rol: evita compartir cuentas (RN8).</p></section>
+    <section class="panel"><h3>Usuarios del sistema</h3><div class="tw"><table>
+      <thead><tr><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Estado</th><th></th></tr></thead><tbody>
+      ${L.map(u => `<tr><td>${esc(u.nombres + ' ' + u.apellidos)}</td><td>${esc(u.nombre_usuario)}</td><td>${ROLES[u.rol]}</td>
+        <td><span class="pill ${u.activo ? 'ok' : 'off'}">${u.activo ? 'Activo' : 'Inactivo'}</span></td>
+        <td><button class="btn ghost sm" data-act="toggle-user" data-v="${u.id_usuario}" data-a="${u.activo ? 0 : 1}">${u.activo ? 'Desactivar' : 'Activar'}</button></td></tr>`).join('')}</tbody></table></div></section>`);
+}
+};
+
+/* =====================================================================
+   FUNCIONES DE CADA PANTALLA
+   ===================================================================== */
+const nombreNino = n => `${n.nombres} ${n.apellido_paterno} ${n.apellido_materno || ''}`.trim();
+
+/* ---- niños ---- */
+async function cargarNinos(live = () => true) {
+  ninos = await api('/ninos'); if (!live()) return;
+  listaNinos();
+}
+function listaNinos() {
+  const q = ($('#n-buscar')?.value || '').toLowerCase();
+  const L = ninos.filter(n => nombreNino(n).toLowerCase().includes(q));
+  if (!$('#n-lista')) return;
+  $('#n-lista').innerHTML = `<table><thead><tr><th>Nombre</th><th class="n">Edad</th><th>Nacimiento</th><th>Curso</th><th class="n">Asistencias</th>${user.rol === ADM ? '<th></th>' : ''}</tr></thead><tbody>
+    ${L.map(n => `<tr><td>${esc(nombreNino(n))}</td><td class="n">${edad(n.fecha_nacimiento)}</td><td>${fmt(n.fecha_nacimiento)}</td><td>${esc(n.curso)}</td><td class="n">${n.asistencias}</td>
+      ${user.rol === ADM ? `<td><button class="btn ghost sm" data-act="baja-nino" data-v="${n.id_nino}">Dar de baja</button></td>` : ''}</tr>`).join('')
+      || `<tr><td colspan="6" class="muted">Sin resultados.</td></tr>`}</tbody></table>`;
+}
+
+/* ---- asistencia ---- */
+let asisRows = [];
+async function cargarAsistencia(live = () => true) {
+  asisRows = await api('/asistencia?fecha=' + fechaAsis); if (!live()) return;
+  pintarAsistencia();
+}
+function pintarAsistencia() {
+  if (!$('#a-lista')) return;
+  const presentes = asisRows.filter(r => r.id_asistencia), sinPago = presentes.filter(r => !Number(r.pagada)).length;
+  $('#a-resumen').textContent = `${presentes.length} de ${asisRows.length} presentes (${asisRows.length ? qty(presentes.length / asisRows.length * 100) : 0} %) · por cobrar: Bs ${money(sinPago * CUOTA)}`;
+  $('#a-lista').innerHTML = `<table><thead><tr><th>Niño</th><th>Asistencia</th><th>Cuota</th></tr></thead><tbody>
+    ${asisRows.map(r => { const pag = Number(r.pagada);
+      return `<tr><td>${esc(r.nino)}</td>
+      <td><button class="btn sm ${r.id_asistencia ? '' : 'ghost'}" data-act="asist" data-v="${r.id_nino}" data-a="${r.id_asistencia || ''}" ${pag ? 'disabled title="Ya tiene un pago asociado"' : ''}>${r.id_asistencia ? 'Presente' : 'Marcar'}</button></td>
+      <td>${!r.id_asistencia ? '<span class="muted">—</span>' : pag ? `<span class="pill ok">Pagó Bs ${CUOTA}</span>` : `<button class="btn sm" data-act="cobrar-dia" data-v="${r.id_nino}" data-a="${r.id_asistencia}">Cobrar Bs ${CUOTA}</button>`}</td></tr>`; }).join('')
+      || '<tr><td colspan="3" class="muted">No hay niños registrados.</td></tr>'}</tbody></table>`;
+}
+
+/* ---- pagos ---- */
+function pintarFechas() {
+  const id = +$('#p-nino').value, L = pend.filter(x => x.id_nino === id);
+  $('#p-fechas').innerHTML = L.map(x => `<label class="chk"><input type="checkbox" class="p-chk" value="${x.id_asistencia}" checked> ${fmt(x.fecha)}</label>`).join('');
+  totalPago();
+}
+function totalPago() {
+  const n = document.querySelectorAll('.p-chk:checked').length;
+  if ($('#p-total')) $('#p-total').textContent = `${n} asistencia(s) × Bs ${CUOTA} = Bs ${money(n * CUOTA)}`;
+}
+
+/* ---- donaciones ---- */
+function pintarBorrador() {
+  if (!$('#d-borrador')) return;
+  $('#d-borrador').innerHTML = borrador.length ? `<table><thead><tr><th>Producto</th><th class="n">Cantidad</th><th>Vencimiento</th><th></th></tr></thead><tbody>
+    ${borrador.map((l, i) => `<tr><td>${esc(l.nombre)}</td><td class="n">${qty(l.cantidad)} ${esc(l.unidad)}</td><td>${fmt(l.fecha_vencimiento)}</td>
+      <td><button class="btn ghost sm" data-act="quitar-linea" data-v="${i}">Quitar</button></td></tr>`).join('')}</tbody></table>`
+    : '<p class="muted">Todavía no agregaste productos a esta donación.</p>';
+  $('#d-guardar').disabled = !borrador.length;
+}
+function ajustarVencimiento() {
+  const p = cat?.productos.find(x => x.id_producto === +$('#d-prod')?.value);
+  if (!p) return;
+  $('#d-venc').required = !!p.perecedero;
+  $('#d-hint').textContent = p.perecedero ? '(obligatorio, perecedero)' : '(opcional)';
+}
+
+/* =====================================================================
+   EVENTOS
+   ===================================================================== */
+document.addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target.dataset.form; if (!f) return;
+  const form = e.target;
+  try {
+    if (f === 'login') {
+      const r = await api('/login', { method: 'POST', body: { usuario: $('#lg-user').value.trim(), clave: $('#lg-pass').value } });
+      sessionStorage.setItem('token', r.token);
+      user = { nombre: r.usuario.nombres, rol: r.usuario.rol };
+      sessionStorage.setItem('user', JSON.stringify(user));
+      tab = 'panel'; render();
+    }
+    if (f === 'nino') {
+      await api('/ninos', { method: 'POST', body: {
+        nombres: $('#n-nombres').value, apellido_paterno: $('#n-ap').value, apellido_materno: $('#n-am').value,
+        fecha_nacimiento: $('#n-nac').value, curso: $('#n-curso').value } });
+      toast('Niño registrado.'); form.reset(); await cargarNinos();
+    }
+    if (f === 'pago') {
+      const ids = [...document.querySelectorAll('.p-chk:checked')].map(c => +c.value);
+      if (!ids.length) return toast('Marca al menos una asistencia.');
+      const r = await api('/pagos', { method: 'POST', body: { id_nino: +$('#p-nino').value, modalidad: $('#p-mod').value, asistencias: ids } });
+      toast(`Pago de Bs ${money(r.monto)} registrado.`); render();
+    }
+    if (f === 'linea') {
+      const p = cat.productos.find(x => x.id_producto === +$('#d-prod').value);
+      borrador.push({ id_producto: p.id_producto, nombre: p.nombre, unidad: p.unidad, cantidad: +$('#d-cant').value, fecha_vencimiento: $('#d-venc').value || null });
+      $('#d-cant').value = ''; $('#d-venc').value = ''; pintarBorrador();
+    }
+    if (f === 'donante') {
+      await api('/donantes', { method: 'POST', body: { nombre: $('#dn-nombre').value, tipo: $('#dn-tipo').value, telefono: $('#dn-tel').value } });
+      toast('Donante guardado.'); render();
+    }
+    if (f === 'producto') {
+      await api('/productos', { method: 'POST', body: { nombre: $('#pr-nombre').value, id_categoria: +$('#pr-cat').value, id_unidad: +$('#pr-uni').value, perecedero: $('#pr-per').checked } });
+      toast('Producto guardado.'); render();
+    }
+    if (f === 'salida') {
+      await api('/salidas', { method: 'POST', body: { id_detalle: +$('#s-lote').value, cantidad: +$('#s-cant').value, motivo: $('#s-mot').value, fecha_salida: $('#s-fecha').value } });
+      toast('Salida registrada.'); render();
+    }
+    if (f === 'usuario') {
+      await api('/usuarios', { method: 'POST', body: { nombres: $('#u-nombres').value, apellidos: $('#u-apellidos').value, nombre_usuario: $('#u-user').value, clave: $('#u-pass').value, rol: $('#u-rol').value } });
+      toast('Usuario creado.'); render();
+    }
+  } catch (err) { toast(err.message); }
+});
+
+document.addEventListener('input', e => {
+  if (e.target.id === 'n-buscar') listaNinos();
+});
+
+document.addEventListener('change', async e => {
+  try {
+    if (e.target.id === 'a-fecha' && e.target.value) { fechaAsis = e.target.value; await cargarAsistencia(); }
+    if (e.target.id === 'p-nino') pintarFechas();
+    if (e.target.classList.contains('p-chk')) totalPago();
+    if (e.target.id === 'd-prod') ajustarVencimiento();
+    if (e.target.id === 'r-d' || e.target.id === 'r-h') {
+      rango = { d: $('#r-d').value || rango.d, h: $('#r-h').value || rango.h }; render();
+    }
+  } catch (err) { toast(err.message); }
+});
+
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act, v = b.dataset.v;
+  try {
+    if (a === 'logout') cerrarSesion();
+    if (a === 'tab') { tab = v; render(); }
+    if (a === 'asist') {
+      if (b.dataset.a) await api('/asistencia/' + b.dataset.a, { method: 'DELETE' });
+      else await api('/asistencia', { method: 'POST', body: { id_nino: +v, fecha: fechaAsis } });
+      await cargarAsistencia();
+    }
+    if (a === 'cobrar-dia') {
+      await api('/pagos', { method: 'POST', body: { id_nino: +v, modalidad: 'diario', asistencias: [+b.dataset.a] } });
+      toast(`Pago de Bs ${CUOTA} registrado.`); await cargarAsistencia();
+    }
+    if (a === 'baja-nino') {
+      if (!confirm('¿Dar de baja a este niño? Su historial se conserva.')) return;
+      await api('/ninos/' + v, { method: 'DELETE' }); toast('Niño dado de baja.'); await cargarNinos();
+    }
+    if (a === 'quitar-linea') { borrador.splice(+v, 1); pintarBorrador(); }
+    if (a === 'guardar-don') {
+      if (!borrador.length) return;
+      await api('/donaciones', { method: 'POST', body: { id_donante: +$('#d-donante').value, fecha_ingreso: $('#d-fecha').value, observacion: $('#d-obs').value,
+        lineas: borrador.map(l => ({ id_producto: l.id_producto, cantidad: l.cantidad, fecha_vencimiento: l.fecha_vencimiento })) } });
+      borrador = []; toast('Donación registrada en el inventario.'); render();
+    }
+    if (a === 'usar-lote') { $('#s-lote').value = v; $('#s-cant').focus(); $('#s-lote').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    if (a === 'toggle-user') { await api('/usuarios/' + v, { method: 'PATCH', body: { activo: b.dataset.a === '1' } }); render(); }
+  } catch (err) { toast(err.message); }
+});
+
+render();
+
+</script>
+</body>
+</html>

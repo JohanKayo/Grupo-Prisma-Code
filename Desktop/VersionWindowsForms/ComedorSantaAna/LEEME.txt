@@ -1,0 +1,10 @@
+COMEDOR INFANTIL SANTA ANA - Aplicación de escritorio (Windows Forms, C# .NET 8)
+
+1) Instala Visual Studio 2022 con la carga de trabajo "Desarrollo de escritorio con .NET".
+2) Abre ComedorSantaAna.csproj (Archivo > Abrir > Proyecto o solución).
+3) Revisa la cadena de conexión en Db.cs (puerto, usuario y contraseña de tu MySQL).
+4) Presiona F5. Visual Studio descarga solo el paquete MySql.Data (NuGet).
+5) Ingresa con un usuario de la base, por ejemplo: tmamani / Clave#01
+
+La base de datos debe estar creada en MySQL Workbench con el script comedor_santa_ana.sql
+y el usuario comedor_app con permisos (los mismos de la versión web).
