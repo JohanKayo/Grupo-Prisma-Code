@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/Prueba-Comedor/">
+    <Project Path="Prueba-Comedor/PruebaComedor.csproj" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/Prisma.Aplicacion/Prisma.Aplicacion.csproj" />
     <Project Path="src/Prisma.Infraestructura/Prisma.Infraestructura.csproj" />
