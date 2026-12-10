@@ -1,0 +1,31 @@
+MAPA DEL CÓDIGO · Comedor Infantil Santa Ana (aplicación de escritorio)
+
+Cómo leerlo: en cada archivo, las líneas que empiezan con // explican en palabras sencillas
+qué hace la parte de código que viene justo debajo.
+
+Program.cs        Puerta de entrada: abre el ingreso y luego el sistema.
+FrmLogin.cs       Ventana de ingreso (usuario y contraseña).
+FrmPrincipal.cs   Ventana principal con el menú; muestra a cada rol solo sus pestañas.
+Db.cs             Conexión con la base de datos, roles, sesión, protección de contraseñas,
+                  el cobro de pagos y las validaciones de lo que se escribe.
+Ui.cs             Botones, tablas, colores y avisos que se repiten en todas las pantallas.
+Logo.cs           El logo de SISCOMI: carga las imágenes incrustadas y dibuja el cuadro blanco que las muestra.
+(carpeta Recursos) logo-siscomi.png (ingreso), logo-icono.png (barra superior) e icono.ico (ícono del programa).
+UcPanel.cs        Pestaña «Panel»: números del día y alertas de vencimiento.
+UcNinos.cs        Pestaña «Niños»: registrar, buscar y dar de baja.
+UcAsistencia.cs   Pestaña «Asistencia»: marcar quién vino y cobrar la cuota diaria.
+UcPagos.cs        Pestaña «Pagos»: cobrar varios días a la vez e historial.
+UcDonaciones.cs   Pestaña «Donaciones»: registrar productos que llegan.
+UcInventario.cs   Pestaña «Inventario»: existencias por lote y salidas.
+UcReportes.cs     Pestaña «Reportes» (administrador): resumen entre dos fechas, con «Promedio por día».
+UcUsuarios.cs     Pestaña «Usuarios» (administrador): crear y activar o desactivar.
+
+
+UcReportes.cs     Cargar(): asistencias A = suma de presentes, promedio por día P = A ÷ D, porcentaje p ÷ I × 100.
+Db.cs             Servicios.Cobrar(): monto = n × cuota.   Seguridad.Sha256(): función hash de un solo sentido.
+UcPagos.cs        Total(): total a cobrar = n × cuota (función lineal).
+UcAsistencia.cs   Cargar(): por cobrar del día = pendientes × cuota; porcentaje de asistencia del día.
+UcPanel.cs        Cargar(): conteos y sumas de las seis tarjetas (por cobrar = sin pagar × cuota).
+UcInventario.cs   Cargar(): disponible = recibido − salidas y estados por días al vencimiento.
+                  RegistrarSalida(): se permite solo si cantidad pedida ≤ disponible.
+Logo.cs           LogoTarjeta.OnPaint(): escala = menor(ancho_zona ÷ ancho_imagen, alto_zona ÷ alto_imagen) y centrado.
