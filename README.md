@@ -4,14 +4,12 @@ Sistema de acceso restringido para llevar el registro de niños, asistencia, pag
 
 Proyecto Integrador I · UNIFRANZ, Ingeniería de Sistemas e Innovación Digital · Grupo Prisma · Cochabamba, Bolivia.
 
-**Versión actual: 1.3** (logo SISCOMI, promedio por día en los reportes y código de escritorio comentado línea por línea).
+**Versión actual: 1.4** (aplicación de escritorio pulida: interfaz más legible, validaciones más claras y código con una descripción breve por bloque; cada fórmula del modelo matemático se localiza buscando «SOLUCIÓN MATEMÁTICA» con Ctrl + Shift + F).
 
-El sistema existe en **dos versiones que usan la misma base de datos** (`comedor_santa_ana`, MySQL / MariaDB):
-
-| Versión | Tecnología | Para qué sirve |
-|---|---|---|
-| Aplicación de escritorio | C# (.NET 8, Windows Forms) | Uso diario en la computadora del comedor |
-| Versión web | Node.js + Express + una página HTML | Uso desde el navegador, incluso desde otro equipo o el celular |
+| Componente | Tecnología |
+|---|---|
+| Aplicación de escritorio | C# (.NET 8, Windows Forms) |
+| Base de datos | MySQL / MariaDB (`comedor_santa_ana`), ejecutada con XAMPP |
 
 ---
 
@@ -19,17 +17,14 @@ El sistema existe en **dos versiones que usan la misma base de datos** (`comedor
 
 ```
 Grupo-Prisma-Code/
-├── SISCOMI-Ver1.3/                       Versión actual del sistema
-│   ├── SISCOMI-VersionWeb1.3/            Servidor web
-│   │   ├── server.js, package.json       Servidor Express y dependencias
-│   │   ├── .env.example                  Plantilla de configuración (el .env real NO se sube)
-│   │   └── public/                       index.html y logos (logo-siscomi.png, logo-icono.png, favicon.png)
-│   ├── SISCOMI-VersionEjecutable1.3/     Aplicación de escritorio
+├── SISCOMI-Ver1.4/                       Versión actual del sistema
+│   ├── SISCOMI-VersionEjecutable1.4/     Aplicación de escritorio
 │   │   ├── ComedorSantaAna.csproj        Proyecto de Visual Studio
 │   │   ├── Db.cs, Ui.cs, Logo.cs         Base de datos, elementos visuales y logo
 │   │   ├── Frm*.cs, Uc*.cs               Ventanas y pestañas (una por módulo)
 │   │   ├── Recursos/                     Logo e ícono incrustados en el .exe
-│   │   └── LEEME_Mapa_*.txt              Mapa del código y glosario
+│   │   ├── LEEME_Mapa_*.txt              Mapa del código y glosario
+│   │   └── CAMBIOS_v1.4.txt              Lista de cambios de esta versión
 │   ├── DB-Base de datos/                 Script SQL (estructura y datos de prueba) y diagramas ER
 │   └── .gitignore
 ├── src/                                  Prototipo por capas (Dominio, Aplicación, Infraestructura)
@@ -39,11 +34,25 @@ Grupo-Prisma-Code/
 
 > Los nombres de carpetas con espacios (por ejemplo `DB-Base de datos`) deben ir **entre comillas** en la consola.
 
-## Novedades de la versión 1.3
+## Novedades de la versión 1.4
 
-- Logo y nombre **SISCOMI** en ambas versiones (pantalla de ingreso, barra superior e ícono de la ventana o pestaña).
-- Reportes: **promedio por día**, botones «Últimos 7 días» y «Últimos 30 días» y aviso si «Desde» es posterior a «Hasta» (ya estaban en la web; ahora también en escritorio).
-- Código de escritorio **comentado línea por línea** y con bloques `SOLUCIÓN MATEMÁTICA` que muestran la fórmula, un ejemplo numérico y dónde se aplica.
+**Interfaz**
+- Las filas de colores de *Asistencia* e *Inventario* usan tonos oscuros: antes la letra blanca no se leía sobre el fondo claro.
+- Tablas con filas alternas; los estados del Panel se escriben igual que en Inventario («Próximo a vencer») y «Vence hoy» se pinta en rojo.
+- Todos los avisos llevan el título «SISCOMI · Comedor Santa Ana».
+
+**Comodidad de uso**
+- *Asistencia*: al marcar a un niño, la lista conserva la fila elegida y su posición (antes saltaba al inicio).
+- *Donaciones*: el donante o producto recién creado queda ya elegido.
+- *Ingreso*: el cursor empieza en «Usuario», se avisa si falta un dato y, ante una clave errónea, se borra y se reintenta.
+- *Salir* pide confirmación.
+
+**Validaciones y seguridad**
+- *Nuevo donante* y *Nuevo producto* validan sin cerrar la ventana y avisan si el nombre ya existe o si el teléfono es inválido.
+- *Usuarios*: la contraseña nueva exige 8 o más caracteres con mayúscula, minúscula, número y símbolo.
+- Un error inesperado muestra un aviso en lugar de cerrar el programa.
+
+La lista completa está en `CAMBIOS_v1.4.txt`.
 
 ## Módulos del sistema
 
@@ -61,7 +70,7 @@ Grupo-Prisma-Code/
 
 Todo el cálculo es aritmética básica (sumas, productos y divisiones). Cada fórmula está explicada en el código, bajo el rótulo `SOLUCIÓN MATEMÁTICA`.
 
-| Área | Fórmula | Qué calcula | Dónde está (escritorio) |
+| Área | Fórmula | Qué calcula | Dónde está |
 |---|---|---|---|
 | Cobro | `M = n × C` | Monto de un pago (C = 2 Bs) | `Db.cs` · `Servicios.Cobrar`, `UcPagos.cs` |
 | Cobro | `P = n_sp × C` | Dinero por cobrar | `UcPanel.cs`, `UcAsistencia.cs` |
@@ -80,38 +89,28 @@ Todo el cálculo es aritmética básica (sumas, productos y divisiones). Cada f�
 
 - Windows 10 u 11
 - [XAMPP](https://www.apachefriends.org/) con MySQL/MariaDB (guía en la sección siguiente)
-- [Node.js 18 o superior](https://nodejs.org/) (solo para la versión web)
-- Visual Studio 2022 con .NET 8 (solo para la aplicación de escritorio)
+- Visual Studio 2022 con la carga de trabajo «Desarrollo de escritorio con .NET» (.NET 8)
 - Opcional: [DBeaver](https://dbeaver.io/) o MySQL Workbench para administrar la base de datos
 
 ### 1. Crear la base de datos
 
 Siga la guía de la sección **Configurar XAMPP y la base de datos**.
 
-### 2. Versión web
+### 2. Ejecutar la aplicación
 
-Desde la carpeta `SISCOMI-Ver1.3/SISCOMI-VersionWeb1.3`:
-
-```bash
-npm install
-cp .env.example .env     # en Windows (cmd): copy .env.example .env
-npm start
-```
-
-Abra <http://localhost:3000>. Para entrar desde otro equipo, vea **Publicar el sitio con un túnel**.
-
-### 3. Aplicación de escritorio
-
-1. Abra `SISCOMI-Ver1.3/SISCOMI-VersionEjecutable1.3/ComedorSantaAna.csproj` en Visual Studio 2022.
+1. Abra `SISCOMI-Ver1.4/SISCOMI-VersionEjecutable1.4/ComedorSantaAna.csproj` en Visual Studio 2022.
 2. Si su MySQL no es el estándar de XAMPP, ajuste las constantes del inicio de `Db.cs` (`Servidor`, `Puerto`, `BaseDatos`, `Usuario`, `Clave`).
-3. Presione F5. Si hubo una versión anterior, borre antes las carpetas `bin` y `obj` de esa carpeta.
+3. Si había una versión anterior, borre antes las carpetas `bin` y `obj`. Presione **F5**.
+4. Ingrese con un usuario de prueba del script SQL y cree sus propios usuarios desde la pestaña *Usuarios*.
+
+Para generar un ejecutable que pueda copiarse a otra computadora: en Visual Studio, *Compilar → Publicar* (o `dotnet publish -c Release`). La computadora debe tener acceso al MySQL del comedor y el *runtime* de .NET 8 de escritorio.
 
 ---
 
 ## Configurar XAMPP y la base de datos
 
 1. **Instalar XAMPP.** Descárguelo de <https://www.apachefriends.org/> e instálelo. Con MySQL basta; Apache no es necesario.
-2. **Iniciar MySQL.** Abra el *Panel de control de XAMPP* y pulse **Start** en la fila de **MySQL**. Debe ponerse en verde. La columna **Port(s)** muestra el puerto (normalmente `3306`). Si no arranca, otro programa usa ese puerto: ciérrelo o cambie el puerto y anótelo para el `.env` y `Db.cs`.
+2. **Iniciar MySQL.** Abra el *Panel de control de XAMPP* y pulse **Start** en la fila de **MySQL**. Debe ponerse en verde. La columna **Port(s)** muestra el puerto (normalmente `3306`). Si no arranca, otro programa usa ese puerto: ciérrelo o cambie el puerto y anótelo en `Db.cs`.
 3. **Importar el script.** Elija una de estas formas (el archivo está en `DB-Base de datos`):
    - **DBeaver o MySQL Workbench:** cree una conexión MySQL a `localhost`, puerto `3306`, usuario `root`, sin contraseña; abra `BDProyectoIntegrador.sql` y ejecútelo completo (en DBeaver, `Alt + X`).
    - **phpMyAdmin:** inicie también Apache, abra <http://localhost/phpmyadmin>, pestaña *Importar* y elija el archivo.
@@ -122,50 +121,13 @@ Abra <http://localhost:3000>. Para entrar desde otro equipo, vea **Publicar el s
 
 El script incluye usuarios y registros ficticios de prueba. Antes de usar el sistema con datos reales, cree usuarios propios desde la pestaña *Usuarios* y desactive los de prueba.
 
-### Configuración del servidor web (`.env`)
+**Copia de seguridad manual.** Con MySQL encendido, en una terminal:
 
-Copie `.env.example` como `.env` y complételo. Si no existe la plantilla, cree el archivo `.env` con estas variables:
+```powershell
+C:\xampp\mysql\bin\mysqldump.exe -u root comedor_santa_ana > copia_comedor.sql
+```
 
-| Variable | Significado | Valor típico en XAMPP |
-|---|---|---|
-| `DB_HOST` | Dónde está MySQL | `localhost` |
-| `DB_PORT` | Puerto de MySQL | `3306` |
-| `DB_USER` | Usuario de MySQL | `root` |
-| `DB_PASSWORD` | Contraseña de MySQL | (vacía) |
-| `DB_NAME` | Nombre de la base | `comedor_santa_ana` |
-| `JWT_SECRET` | Clave que firma las sesiones | un texto largo y aleatorio |
-| `PORT` | Puerto del sitio web | `3000` |
-
-El archivo `.env` **nunca se sube a GitHub** (está en `.gitignore`). Se comparte solo por canales privados.
-
----
-
-## Publicar el sitio con un túnel (acceso desde cualquier equipo)
-
-Un túnel de Cloudflare permite abrir el sitio desde cualquier dispositivo con internet **sin abrir puertos del router ni configurar IP fijas**. La computadora donde corre el sistema debe permanecer encendida mientras se use.
-
-1. Inicie MySQL en XAMPP (Start en verde).
-2. Inicie el servidor web: en una terminal, dentro de `SISCOMI-VersionWeb1.3`, ejecute `npm start`. Debe verse un mensaje con `http://localhost:3000`; compruebe que abre en el navegador de esa misma computadora.
-3. Instale `cloudflared` (una sola vez), en PowerShell:
-   ```powershell
-   winget install --id Cloudflare.cloudflared
-   ```
-   Cierre y vuelva a abrir la terminal después de instalarlo.
-4. En una **segunda terminal** (deje la primera abierta):
-   ```powershell
-   cloudflared tunnel --url http://localhost:3000
-   ```
-5. Entre los mensajes aparece una dirección como `https://palabras-al-azar.trycloudflare.com`. Esa es la dirección pública: ábrala desde el celular o desde otra computadora.
-
-**Cosas que debe saber**
-
-- La dirección **cambia cada vez** que se reinicia el túnel. Es ideal para demostraciones y pruebas.
-- Para cerrar el acceso, detenga el túnel con `Ctrl + C`. Mientras esté abierto, cualquiera que tenga la dirección puede ver la pantalla de ingreso.
-- **Seguridad:** cambie las contraseñas de prueba, use un `JWT_SECRET` largo y no deje el túnel abierto sin necesidad. No comparta la dirección en lugares públicos.
-- Si MySQL se apaga, el sitio muestra un mensaje claro y se recupera solo al volver a encender MySQL.
-- Para una dirección fija se necesita una cuenta gratuita de Cloudflare y un dominio propio, usando un *túnel con nombre*.
-
-**Alternativa: misma red Wi-Fi (sin internet).** En la computadora del sistema, ejecute `ipconfig` y anote la *Dirección IPv4* (por ejemplo `192.168.1.20`). Desde otro equipo de la misma red abra `http://192.168.1.20:3000`. Si no carga, permita Node.js en el Firewall de Windows (redes privadas).
+Guarde el archivo resultante fuera de la computadora del comedor (un USB o la nube).
 
 ---
 
@@ -178,7 +140,9 @@ Un túnel de Cloudflare permite abrir el sitio desde cualquier dispositivo con i
 | `Prisma.Infraestructura` | Implementaciones: memoria hoy, MySQL después | Aplicación, Dominio |
 | `Prisma.Pruebas` | Pruebas unitarias con xUnit | todos |
 
-Regla: las dependencias apuntan hacia adentro. El Dominio no conoce la base de datos ni la web. Para ejecutar las pruebas: `dotnet test`.
+Regla: las dependencias apuntan hacia adentro. El Dominio no conoce la base de datos ni la interfaz. Para ejecutar las pruebas: `dotnet test`.
+
+La aplicación de escritorio usa una organización más simple: las pestañas (`Uc*.cs`) piden los datos a una clase central de acceso (`Db.cs`) y los muestran en tablas. La separación completa en capas queda como mejora futura.
 
 ## Reglas de negocio
 
@@ -193,12 +157,20 @@ Regla: las dependencias apuntan hacia adentro. El Dominio no conoce la base de d
 | RN7 | Un lote que vence en 7 días o menos es «Próximo a vencer»; pasada la fecha, «Vencido» |
 | RN8 | Cada persona usa su propio usuario, con permisos según su rol |
 
+## Limitaciones conocidas y mejoras previstas
+
+- Las contraseñas se guardan con SHA-256 **sin sal**; se recomienda pasar a *bcrypt* o a un hash con sal.
+- La conexión a MySQL está escrita en `Db.cs`; una mejora sería leerla de un archivo de configuración.
+- Las copias de seguridad son manuales (ver sección anterior).
+- Los modelos de optimización (menú semanal, raciones) quedan como trabajo futuro.
+- La estimación de reducción de la fila es teórica; debe confirmarse midiendo en el comedor.
+
 ## Cómo trabajar
 
 - Rama `main`: solo versiones que funcionan. Rama `develop`: integración. Cada tarea: `feature/<módulo>`. La rama `version-final` guarda la entrega completa del proyecto.
 - Mensajes de commit: `feat:`, `fix:`, `test:`, `docs:`, `refactor:` + descripción corta.
 - Todo cambio entra por Pull Request revisado por otro integrante.
-- No subir contraseñas ni cadenas de conexión. Usar `.env` (ignorado por Git), `dotnet user-secrets` o variables de entorno.
+- No subir contraseñas ni cadenas de conexión con datos reales.
 
 Clonar directamente la rama final:
 
@@ -219,16 +191,13 @@ git push
 
 | Síntoma | Causa y solución |
 |---|---|
-| «No se pudo conectar con la base de datos» | MySQL está apagado: pulse Start en XAMPP. Revise que `DB_PORT` coincida con el puerto del panel. |
-| `npm` no se reconoce | Instale Node.js 18 o superior y reabra la terminal. |
-| `Cannot find module 'dotenv'` | Falta instalar las dependencias: ejecute `npm install` dentro de la carpeta con `server.js`. |
-| Falta `JWT_SECRET` al hacer `npm start` | Cree el archivo `.env` (copie `.env.example`) y complete `JWT_SECRET`. |
-| La página no abre con doble clic | Debe abrirse desde <http://localhost:3000> con el servidor encendido (`npm start`). |
+| «No se pudo conectar a MySQL» | MySQL está apagado: pulse Start en XAMPP. Revise que el puerto de `Db.cs` coincida con el del panel. |
+| «La base 'comedor_santa_ana' no existe» | Importe `BDProyectoIntegrador.sql` (ver sección de XAMPP). |
+| «MySQL rechazó el usuario…» | Revise `Usuario` y `Clave` en `Db.cs`. XAMPP trae `root` sin contraseña. |
 | «Usuario o contraseña incorrectos» | Revise mayúsculas y minúsculas; compruebe que el usuario esté activo. |
+| Se rechaza la contraseña de un usuario nuevo | Debe tener 8 o más caracteres con mayúscula, minúscula, número y símbolo. |
 | Error de *collation* al importar el SQL | Importe el `BDProyectoIntegrador.sql` de este repositorio, compatible con MariaDB (utf8mb4). |
-| El túnel muestra error de conexión | Confirme que `npm start` sigue corriendo en `http://localhost:3000`. |
-| El puerto 3000 está ocupado | Cambie `PORT` en `.env` y use ese número también en el comando del túnel. |
-| La aplicación de escritorio no compila tras actualizar | Borre las carpetas `bin` y `obj` y vuelva a compilar. |
+| La aplicación no compila tras actualizar | Borre las carpetas `bin` y `obj` y vuelva a compilar. |
 
 ## Equipo · Grupo Prisma
 
