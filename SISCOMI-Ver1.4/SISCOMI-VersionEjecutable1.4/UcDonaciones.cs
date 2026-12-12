@@ -11,8 +11,8 @@ namespace ComedorSantaAna;
 // Representa una línea de la donación: un producto, su cantidad y, si tiene, su fecha de vencimiento.
 public class Linea
 {
-    // Los datos de cada línea: número interno del producto, su nombre, la cantidad y su fecha de vencimiento (puede no
-    // tener: el signo «?» indica «opcional»).
+    // Los datos de cada línea: número interno del producto, su nombre, la cantidad y su fecha de vencimiento (puede
+    // no tener: el signo «?» indica «opcional»).
     public int IdProducto { get; set; }
     public string Producto { get; set; }
     public decimal Cantidad { get; set; }
@@ -40,15 +40,12 @@ public class UcDonaciones : UcBase
     // el historial.
     public UcDonaciones()
     {
-        // La fecha de ingreso empieza en hoy y la casilla de vencimiento, desmarcada.
         dtpIngreso.Value = DateTime.Today;
         dtpVence.Checked = false;
+        txtObs.MaxLength = 150;
 
-        // La tabla provisional se fija arriba y mide 150 puntos de alto.
         gridLineas.Dock = DockStyle.Top;
         gridLineas.Height = 150;
-        // La tabla muestra directamente la lista «lineas»: al agregar o quitar un producto, la tabla se actualiza
-        // sola.
         gridLineas.DataSource = lineas;
         gridLineas.DataBindingComplete += (s, e) =>
         {
@@ -56,7 +53,6 @@ public class UcDonaciones : UcBase
             if (gridLineas.Columns.Contains("Vence")) gridLineas.Columns["Vence"].DefaultCellStyle.Format = "dd/MM/yyyy";
         };
 
-        // Orden: primero lo que llena, y al final lo que va más arriba
         Controls.Add(gridHistorial);
         Controls.Add(new Label
         {
@@ -84,13 +80,11 @@ public class UcDonaciones : UcBase
     public override void Cargar() => Ui.Seguro(() =>
     {
         cmbDonante.Items.Clear();
-        // Llena el desplegable de donantes, en orden alfabético.
         foreach (DataRow r in Db.Tabla("SELECT id_donante, nombre FROM donante ORDER BY nombre").Rows)
             cmbDonante.Items.Add(new Item(Convert.ToInt32(r["id_donante"]), r["nombre"].ToString()));
         if (cmbDonante.Items.Count > 0) cmbDonante.SelectedIndex = 0;
 
         cmbProducto.Items.Clear();
-        // Se llena el desplegable de productos y se anota cuáles son perecederos (la base lo indica con 1 o 0).
         perecedero.Clear();
         foreach (DataRow r in Db.Tabla(
             @"SELECT p.id_producto, p.nombre, p.perecedero, u.abreviatura
@@ -102,8 +96,6 @@ public class UcDonaciones : UcBase
         }
         if (cmbProducto.Items.Count > 0) cmbProducto.SelectedIndex = 0;
 
-        // Historial: las últimas 100 líneas donadas, con fecha, donante, producto, cantidad, vencimiento y quién las
-        // recibió.
         gridHistorial.DataSource = Db.Tabla(
             @"SELECT DATE_FORMAT(d.fecha_ingreso, '%d/%m/%Y') AS Fecha, dn.nombre AS Donante, p.nombre AS Producto,
                      dd.cantidad AS Cantidad, u.abreviatura AS Unidad,
@@ -124,13 +116,15 @@ public class UcDonaciones : UcBase
     {
         if (cmbProducto.SelectedItem is not Item producto) { Ui.Error("Elige un producto."); return; }
         if (nudCantidad.Value <= 0) { Ui.Error("La cantidad debe ser mayor a 0."); return; }
-        // Regla RN6: un producto perecedero (por ejemplo, la leche) no puede entrar sin fecha de vencimiento.
         if (perecedero[(int)producto.Id] && !dtpVence.Checked)
         {
             Ui.Error("Es un producto perecedero: marca la casilla y elige la fecha de vencimiento (RN6).");
             return;
         }
-        // Se suma el producto a la lista provisional; si no se marcó vencimiento, queda sin fecha.
+        if (dtpVence.Checked && dtpVence.Value.Date < dtpIngreso.Value.Date &&
+            !Ui.Confirmar("La fecha de vencimiento es anterior a la fecha de ingreso (el producto llegaría vencido). ¿Agregarlo de todos modos?"))
+            return;
+
         lineas.Add(new Linea
         {
             IdProducto = (int)producto.Id,
@@ -138,7 +132,6 @@ public class UcDonaciones : UcBase
             Cantidad = nudCantidad.Value,
             Vence = dtpVence.Checked ? dtpVence.Value.Date : (DateTime?)null
         });
-        // Se limpian la cantidad y el vencimiento para poder anotar el siguiente producto.
         nudCantidad.Value = 0;
         dtpVence.Checked = false;
     }
@@ -146,7 +139,6 @@ public class UcDonaciones : UcBase
     // Quita de la lista provisional la línea seleccionada.
     void QuitarLinea()
     {
-        // Si hay una línea seleccionada, se quita de la lista.
         if (gridLineas.CurrentRow != null) lineas.RemoveAt(gridLineas.CurrentRow.Index);
     }
 
@@ -155,21 +147,17 @@ public class UcDonaciones : UcBase
     void GuardarDonacion()
     {
         if (cmbDonante.SelectedItem is not Item donante) { Ui.Error("Elige el donante."); return; }
-        // No se puede guardar una donación vacía.
         if (lineas.Count == 0) { Ui.Error("Agrega al menos un producto a la donación."); return; }
 
         using var cn = Db.Abrir();
         using var tx = cn.BeginTransaction();
         try
         {
-            // Primero se guarda la donación (quién donó, cuándo y quién la recibió)...
             long idDonacion = Db.Ejecutar(cn, tx,
                 "INSERT INTO donacion (id_donante, id_usuario, fecha_ingreso, observacion) VALUES (@d, @u, @f, @o)",
                 ("@d", donante.Id), ("@u", Sesion.Id), ("@f", dtpIngreso.Value.Date),
-                // Si la observación está vacía, se guarda «sin dato» (null).
                 ("@o", txtObs.Text.Trim() == "" ? null : txtObs.Text.Trim()));
 
-            // ...y luego cada producto de la lista, con su cantidad y vencimiento.
             foreach (var l in lineas)
                 Db.Ejecutar(cn, tx,
                     "INSERT INTO detalle_donacion (id_donacion, id_producto, cantidad, fecha_vencimiento) VALUES (@i, @p, @c, @v)",
@@ -179,11 +167,10 @@ public class UcDonaciones : UcBase
         }
         catch
         {
-            tx.Rollback();
+            try { tx.Rollback(); } catch { }
             throw;
         }
 
-        // Se vacía la lista provisional y se actualizan las listas de la pantalla.
         lineas.Clear();
         txtObs.Clear();
         Ui.Info("Donación registrada. Los productos ya están en el inventario.");
@@ -193,30 +180,43 @@ public class UcDonaciones : UcBase
     // Botón «+ Nuevo donante»: abre una ventanita para agregar un donante nuevo a la lista.
     void NuevoDonante()
     {
-        // Se crean los campos que aparecerán en la ventanita.
-        var nombre = new TextBox();
+        var nombre = new TextBox { MaxLength = 80 };
         var tipo = Ui.Combo();
         tipo.Items.AddRange(new object[] { "empresa", "comercio", "parroquia", "asociacion", "persona" });
         tipo.SelectedIndex = 0;
-        var telefono = new TextBox();
+        var telefono = new TextBox { MaxLength = 15 };
 
-        // Se muestra la ventanita; si la persona pulsa «Cancelar», el trabajo termina aquí.
-        if (!Ui.Formulario("Nuevo donante", ("Nombre", nombre), ("Tipo", tipo), ("Teléfono", telefono))) return;
-        if (nombre.Text.Trim() == "") { Ui.Error("El nombre es obligatorio."); return; }
+        if (!Ui.Formulario("Nuevo donante",
+                () =>
+                {
+                    if (nombre.Text.Trim().Length < 2) return "El nombre del donante es obligatorio (mínimo 2 caracteres).";
+                    if (telefono.Text.Trim() != "" && !System.Text.RegularExpressions.Regex.IsMatch(telefono.Text.Trim(), @"^[0-9+() -]{6,15}$"))
+                        return "El teléfono solo admite números, espacios y los signos + ( ) - (entre 6 y 15 caracteres).";
+                    return null;
+                },
+                ("Nombre", nombre), ("Tipo", tipo), ("Teléfono", telefono))) return;
 
-        // Se guarda el donante; el teléfono vacío se guarda como «sin dato» (null).
-        Db.Ejecutar("INSERT INTO donante (nombre, tipo, telefono) VALUES (@n, @t, @tel)",
-            ("@n", nombre.Text.Trim()), ("@t", tipo.Text), ("@tel", telefono.Text.Trim() == "" ? null : telefono.Text.Trim()));
+        long idNuevo;
+        try
+        {
+            idNuevo = Db.Ejecutar("INSERT INTO donante (nombre, tipo, telefono) VALUES (@n, @t, @tel)",
+                ("@n", nombre.Text.Trim()), ("@t", tipo.Text), ("@tel", telefono.Text.Trim() == "" ? null : telefono.Text.Trim()));
+        }
+        catch (MySqlException ex) when (ex.Number == 1062)
+        {
+            Ui.Error("Ya existe un donante con ese nombre.");
+            return;
+        }
         Cargar();
+        Ui.Seleccionar(cmbDonante, idNuevo);
     }
 
     // Botón «+ Nuevo producto»: abre una ventanita para agregar un producto nuevo; avisa si ya existe uno con ese
     // nombre.
     void NuevoProducto()
     {
-        var nombre = new TextBox();
+        var nombre = new TextBox { MaxLength = 80 };
         var categoria = Ui.Combo();
-        // Se llenan las listas de categorías y unidades de medida con lo que hay en la base.
         foreach (DataRow r in Db.Tabla("SELECT id_categoria, nombre FROM categoria ORDER BY nombre").Rows)
             categoria.Items.Add(new Item(Convert.ToInt32(r["id_categoria"]), r["nombre"].ToString()));
         var unidad = Ui.Combo();
@@ -224,24 +224,31 @@ public class UcDonaciones : UcBase
             unidad.Items.Add(new Item(Convert.ToInt32(r["id_unidad"]), r["nombre"] + " (" + r["abreviatura"] + ")"));
         if (categoria.Items.Count > 0) categoria.SelectedIndex = 0;
         if (unidad.Items.Count > 0) unidad.SelectedIndex = 0;
-        // Casilla «Es perecedero»: si se marca, cada vez que se done este producto se pedirá su fecha de vencimiento.
         var esPerecedero = new CheckBox { Text = "Es perecedero" };
 
-        if (!Ui.Formulario("Nuevo producto", ("Nombre", nombre), ("Categoría", categoria), ("Unidad", unidad), ("", esPerecedero))) return;
-        if (nombre.Text.Trim() == "") { Ui.Error("El nombre es obligatorio."); return; }
+        if (!Ui.Formulario("Nuevo producto",
+                () =>
+                {
+                    if (nombre.Text.Trim().Length < 2) return "El nombre del producto es obligatorio (mínimo 2 caracteres).";
+                    if (categoria.SelectedItem == null) return "No hay categorías en la base de datos.";
+                    if (unidad.SelectedItem == null) return "No hay unidades de medida en la base de datos.";
+                    return null;
+                },
+                ("Nombre", nombre), ("Categoría", categoria), ("Unidad", unidad), ("", esPerecedero))) return;
 
+        long idNuevo;
         try
         {
-            Db.Ejecutar("INSERT INTO producto (id_categoria, id_unidad, nombre, perecedero) VALUES (@c, @u, @n, @p)",
+            idNuevo = Db.Ejecutar("INSERT INTO producto (id_categoria, id_unidad, nombre, perecedero) VALUES (@c, @u, @n, @p)",
                 ("@c", ((Item)categoria.SelectedItem).Id), ("@u", ((Item)unidad.SelectedItem).Id),
                 ("@n", nombre.Text.Trim()), ("@p", esPerecedero.Checked ? 1 : 0));
         }
-        // El código 1062 de MySQL significa «dato repetido»: ya existe un producto con ese nombre.
         catch (MySqlException ex) when (ex.Number == 1062)
         {
             Ui.Error("Ya existe un producto con ese nombre.");
             return;
         }
         Cargar();
+        Ui.Seleccionar(cmbProducto, idNuevo);
     }
 }

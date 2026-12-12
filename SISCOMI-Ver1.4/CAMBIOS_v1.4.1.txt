@@ -1,0 +1,19 @@
+SISCOMI · Versión ejecutable 1.4.1 · solo comentarios
+
+QUÉ CAMBIÓ
+  · Los comentarios del código pasaron de unas 620 líneas a unas 255: ahora hay una descripción breve por clase,
+    método o bloque, y se quitó la explicación línea por línea.
+  · Cada fórmula del modelo matemático está en un comentario que empieza con «SOLUCIÓN MATEMÁTICA ·» y que lleva
+    la fórmula principal en la misma línea (8 bloques: contraseña, cobro, resumen del día, total a cobrar,
+    existencias, salida, reporte y panel).
+  · Se quitaron las menciones a la versión web que aún quedaban en comentarios (UcInventario y UcReportes).
+
+QUÉ NO CAMBIÓ
+  · El código. Se comprobó archivo por archivo que, sin comentarios, el texto de los 14 archivos .cs es idéntico
+    al de la versión 1.4. El .csproj, los .resx y los recursos tampoco cambiaron.
+
+PARA ENCONTRAR LAS FÓRMULAS EN LA EXPOSICIÓN
+  Visual Studio o VS Code: Ctrl + Shift + F, escribir  SOLUCIÓN MATEMÁTICA  (con tilde) y abrir cada resultado.
+
+RECOMENDACIÓN
+  Compile (Ctrl + Shift + B) y abra el programa una vez, como en la versión 1.4.

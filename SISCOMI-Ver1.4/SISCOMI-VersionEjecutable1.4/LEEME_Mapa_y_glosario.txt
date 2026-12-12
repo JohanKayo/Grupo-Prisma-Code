@@ -47,3 +47,22 @@ throw              Lanza un error a propósito para detener lo que se estaba hac
 DataTable / Grid   La tabla de datos en memoria / la tabla que se ve en pantalla.
 Regex              Una regla de escritura permitida (por ejemplo, «solo letras»).
 RNx                «Regla de negocio» número x del documento del proyecto (por ejemplo RN6: los productos perecederos exigen fecha de vencimiento).
+
+NOVEDADES DE PULIDO (versión 1.4)
+Interfaz     · Las filas de colores (Asistencia, Inventario) usan tonos oscuros: antes la letra blanca no se leía sobre el fondo claro.
+             · Las tablas tienen filas alternas y no se puede estirar el alto de las filas.
+             · Todos los avisos llevan el título «SISCOMI · Comedor Santa Ana»; el botón de cobro muestra la cuota real.
+Comodidad    · Asistencia: tras marcar a un niño, la lista conserva la fila elegida y su posición (Ui.Reseleccionar).
+             · Donaciones: el donante o producto recién creado queda ya elegido (Ui.Seleccionar).
+             · Ingreso: el cursor empieza en «Usuario»; si falta un dato se avisa; si la clave es errónea se borra y se reintenta.
+Seguridad    · Usuarios: la contraseña nueva debe cumplir Seguridad.ValidarClave (8+ caracteres, mayúscula, minúscula, número y símbolo).
+             · Salir pide confirmación; un error inesperado muestra un aviso en lugar de cerrar el programa (Program.cs).
+Validaciones · Los formularios «Nuevo donante» y «Nuevo producto» validan sin cerrarse (Ui.Formulario con función de revisión).
+             · Donante duplicado, teléfono inválido y vencimiento anterior al ingreso ahora tienen un aviso claro.
+             · Si un «Rollback» falla por conexión caída, ya no se oculta el error original.
+
+REVISIÓN DE COMENTARIOS (versión 1.4.1)
+  · Los comentarios del código se redujeron a una descripción breve por bloque; el código no cambió.
+  · Cada fórmula del modelo matemático queda en un comentario que empieza con «SOLUCIÓN MATEMÁTICA ·» y lleva la
+    fórmula principal en esa misma línea. Para ubicarlas todas: Ctrl + Shift + F y buscar «SOLUCIÓN MATEMÁTICA»
+    (con tilde en la Ó).

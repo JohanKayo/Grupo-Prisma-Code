@@ -29,8 +29,6 @@ public class FrmLogin : Form
     // Esta parte arma el aspecto de la ventana: logo, títulos, cajas de texto y el botón «Ingresar al sistema».
     public FrmLogin()
     {
-        // Título de la ventana y su forma: aparece centrada en la pantalla, de tamaño fijo y sin botones de maximizar
-        // ni minimizar.
         Text = "SISCOMI · Comedor Santa Ana · Iniciar sesión";
         StartPosition = FormStartPosition.CenterScreen;
         FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -38,20 +36,15 @@ public class FrmLogin : Form
         MinimizeBox = false;
         BackColor = Ui.FondoOscuro;
         ForeColor = Color.White;
-        ClientSize = new Size(380, 408); // Alto 380 + 28: el logo nuevo es más alto que el círculo "SA" anterior
+        ClientSize = new Size(380, 408);
 
-        // Ícono de la ventana (esquina superior izquierda y barra de tareas). Si por algún motivo no se pudo cargar,
-        // «??» deja el ícono que Windows ponga por defecto.
         Icon = Logo.IconoVentana ?? Icon;
 
-        // Logo de SISCOMI: un cuadro blanco de esquinas redondeadas con el logo completo (casa, cubiertos y la palabra
-        // SISCOMI) en el centro. Mide 280 × 86 y queda centrado: (380 − 280) ÷ 2 = 50 puntos desde el borde izquierdo.
         var logo = new LogoTarjeta { Imagen = Logo.Completo, Size = new Size(280, 86), Location = new Point(50, 18), Radio = 16, Margen = 10 };
         Controls.Add(logo);
 
         Controls.Add(new Label
         {
-            // Título grande con el nombre del comedor.
             Text = "Comedor Infantil Santa Ana",
             Left = 20,
             Top = 114,
@@ -64,7 +57,6 @@ public class FrmLogin : Form
 
         Controls.Add(new Label
         {
-            // Subtítulo que aclara que es solo para personal autorizado.
             Text = "Cala Cala · Acceso solo para personal autorizado",
             Left = 20,
             Top = 146,
@@ -76,7 +68,6 @@ public class FrmLogin : Form
 
         Controls.Add(new Label
         {
-            // Etiqueta y caja donde se escribe el nombre de usuario.
             Text = "Usuario",
             Left = 36,
             Top = 186,
@@ -91,7 +82,6 @@ public class FrmLogin : Form
 
         Controls.Add(new Label
         {
-            // Etiqueta y caja de la contraseña (se muestra como puntitos).
             Text = "Contraseña",
             Left = 36,
             Top = 250,
@@ -104,7 +94,6 @@ public class FrmLogin : Form
         txtPass.Width = 308;
         Controls.Add(txtPass);
 
-        // Botón verde «Ingresar al sistema».
         var ok = new Button
         {
             Text = "Ingresar al sistema",
@@ -119,43 +108,38 @@ public class FrmLogin : Form
             Cursor = Cursors.Hand
         };
         ok.FlatAppearance.BorderColor = Ui.TarjetaBorde;
-        // Al pulsar el botón (o la tecla Enter) se llama a Ingresar, que revisa los datos.
         ok.Click += (s, e) => Ui.Seguro(Ingresar);
         Controls.Add(ok);
-        // Pulsar la tecla Enter equivale a hacer clic en «Ingresar».
         AcceptButton = ok;
+        ActiveControl = txtUser;
     }
 
     // Revisa que el usuario exista y esté activo y que la contraseña coincida.
-    // Si todo está bien, guarda quién entró y deja abrir el sistema; si no, avisa sin decir cuál de los dos datos
-    // falló.
     void Ingresar()
     {
-        // Se pide a la base el usuario que tenga ese nombre y esté activo (activo = 1). «@u» se reemplaza por lo
-        // escrito, de forma segura.
-        // «Trim» quita los espacios sobrantes.
+        string usuario = txtUser.Text.Trim();
+        if (usuario == "" || txtPass.Text == "")
+        {
+            Ui.Error("Escribe tu usuario y tu contraseña.");
+            (usuario == "" ? txtUser : txtPass).Focus();
+            return;
+        }
         var dt = Db.Tabla(
             "SELECT id_usuario, nombres, apellidos, rol, contrasena_hash FROM usuario WHERE nombre_usuario = @u AND activo = 1",
-            ("@u", txtUser.Text.Trim()));
+            ("@u", usuario));
 
-        // Rows.Count == 0 significa «no se encontró a nadie». Si el usuario no existe, o la contraseña (convertida a
-        // código) no coincide con la guardada,
-        // se avisa y se detiene el ingreso con «return». El mensaje no dice cuál de los dos datos falló, para no dar
-        // pistas a un intruso.
         if (dt.Rows.Count == 0 || dt.Rows[0]["contrasena_hash"].ToString() != Seguridad.Sha256(txtPass.Text))
         {
             Ui.Error("Usuario o contraseña incorrectos.");
+            txtPass.Clear();
+            txtPass.Focus();
             return;
         }
 
-        // Se toma la fila encontrada, que ya se sabe que es la correcta.
         var r = dt.Rows[0];
-        // Recuerda quién ingresó para usarlo en el resto del programa.
         Sesion.Id = Convert.ToInt32(r["id_usuario"]);
-        // Se une nombres y apellidos en un solo texto para mostrarlo arriba a la derecha.
         Sesion.Nombre = r["nombres"] + " " + r["apellidos"];
         Sesion.Rol = r["rol"].ToString();
-        // Se marca la ventana como «aceptada»: se cierra y Program.cs abre el sistema.
         DialogResult = DialogResult.OK;
     }
 }

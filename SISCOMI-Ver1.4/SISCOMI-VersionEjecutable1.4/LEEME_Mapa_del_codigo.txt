@@ -20,7 +20,7 @@ UcInventario.cs   Pestaña «Inventario»: existencias por lote y salidas.
 UcReportes.cs     Pestaña «Reportes» (administrador): resumen entre dos fechas, con «Promedio por día».
 UcUsuarios.cs     Pestaña «Usuarios» (administrador): crear y activar o desactivar.
 
-
+DÓNDE ESTÁ LA SOLUCIÓN MATEMÁTICA (busque el rótulo «SOLUCIÓN MATEMÁTICA» dentro de cada archivo)
 UcReportes.cs     Cargar(): asistencias A = suma de presentes, promedio por día P = A ÷ D, porcentaje p ÷ I × 100.
 Db.cs             Servicios.Cobrar(): monto = n × cuota.   Seguridad.Sha256(): función hash de un solo sentido.
 UcPagos.cs        Total(): total a cobrar = n × cuota (función lineal).
@@ -29,3 +29,22 @@ UcPanel.cs        Cargar(): conteos y sumas de las seis tarjetas (por cobrar = s
 UcInventario.cs   Cargar(): disponible = recibido − salidas y estados por días al vencimiento.
                   RegistrarSalida(): se permite solo si cantidad pedida ≤ disponible.
 Logo.cs           LogoTarjeta.OnPaint(): escala = menor(ancho_zona ÷ ancho_imagen, alto_zona ÷ alto_imagen) y centrado.
+
+NOVEDADES DE PULIDO (versión 1.4)
+Interfaz     · Las filas de colores (Asistencia, Inventario) usan tonos oscuros: antes la letra blanca no se leía sobre el fondo claro.
+             · Las tablas tienen filas alternas y no se puede estirar el alto de las filas.
+             · Todos los avisos llevan el título «SISCOMI · Comedor Santa Ana»; el botón de cobro muestra la cuota real.
+Comodidad    · Asistencia: tras marcar a un niño, la lista conserva la fila elegida y su posición (Ui.Reseleccionar).
+             · Donaciones: el donante o producto recién creado queda ya elegido (Ui.Seleccionar).
+             · Ingreso: el cursor empieza en «Usuario»; si falta un dato se avisa; si la clave es errónea se borra y se reintenta.
+Seguridad    · Usuarios: la contraseña nueva debe cumplir Seguridad.ValidarClave (8+ caracteres, mayúscula, minúscula, número y símbolo).
+             · Salir pide confirmación; un error inesperado muestra un aviso en lugar de cerrar el programa (Program.cs).
+Validaciones · Los formularios «Nuevo donante» y «Nuevo producto» validan sin cerrarse (Ui.Formulario con función de revisión).
+             · Donante duplicado, teléfono inválido y vencimiento anterior al ingreso ahora tienen un aviso claro.
+             · Si un «Rollback» falla por conexión caída, ya no se oculta el error original.
+
+REVISIÓN DE COMENTARIOS (versión 1.4.1)
+  · Los comentarios del código se redujeron a una descripción breve por bloque; el código no cambió.
+  · Cada fórmula del modelo matemático queda en un comentario que empieza con «SOLUCIÓN MATEMÁTICA ·» y lleva la
+    fórmula principal en esa misma línea. Para ubicarlas todas: Ctrl + Shift + F y buscar «SOLUCIÓN MATEMÁTICA»
+    (con tilde en la Ó).
